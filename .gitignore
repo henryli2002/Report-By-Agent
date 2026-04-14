@@ -1,0 +1,15 @@
+# env
+.env
+
+# doc
+.DS_Store
+
+# venv
+.venv
+
+topics/*
+output/*
+models/*
+
+# pycache
+**/__pycache__/*
