@@ -20,7 +20,7 @@ PDF Papers          MinerU           LLM (x4 stages)              Final Report
 |-------|-------------|--------|
 | 1. PDF Parsing | MinerU converts each PDF to markdown. Already-parsed PDFs are skipped. | `*.md` alongside each PDF |
 | 2. Outline | LLM reads all abstracts + your `README.md` to produce a structured outline with `[AuthorYear]` citation keys. | `output/<topic>/outline.md` |
-| 3. Section Briefs | LLM generates a tailored writing brief for each section based on the outline and your `README.md`. | `output/<topic>/prompts/sections/*.txt` |
+| 3. Section Briefs | LLM generates a tailored writing brief for each section based on the outline and your `README.md` using Structured Output (JSON). | `output/<topic>/prompts/sections/*.txt` |
 | 4. Section Writing | For each section: full paper text for its own papers, abstracts-only for other sections' papers. Each section uses its auto-generated brief. | `output/<topic>/sections/*.md` |
 | 5. Assembly | LLM assembles all sections into one coherent report with title, abstract, transitions, and references list. | `output/<topic>/report_draft.md` |
 | 6. Review & Translate | LLM performs factual/citation/grammar checks, then translates to `FINAL_LANGUAGE` if not English. | `output/<topic>/report_final.md` |
@@ -33,7 +33,7 @@ All intermediate stages use English. Only the final review stage translates to y
 
 - Python 3.12 (recommended)
 - [uv](https://github.com/astral-sh/uv)
-- [MinerU](https://github.com/opendatalab/MinerU) (`magic-pdf`)
+- [MinerU](https://github.com/opendatalab/MinerU) (`mineru` v3.0+)
 - A Google Gemini API key
 
 ### Setup
@@ -57,7 +57,7 @@ cp .env_example .env
 ./run.sh topics/RAG
 ```
 
-`run.sh` will also auto-create the venv and install dependencies if you skip steps 2-3.
+`run.sh` will auto-sanitize PDF filenames (replacing spaces/hyphens with underscores), auto-create the venv, and install dependencies if you skip steps 2-3.
 
 ### CLI Options
 
@@ -114,7 +114,7 @@ You don't need to match folder names exactly. The LLM uses your README as narrat
 
 ## Resume & Fault Tolerance
 
-The pipeline saves progress after every stage to `output/<topic>/state.json`.
+The pipeline saves progress after every stage to `output/<topic>/state.json` via **atomic writes** to prevent corruption.
 
 - **Re-run the same command** to resume from the last checkpoint
 - **PDF parsing is incremental**: only new/unparsed PDFs are processed
@@ -141,9 +141,13 @@ CLI arguments override `.env` values.
 
 ```
 Report-By-Agent/
-├── run.sh                     # Entry point
+├── run.sh                     # Entry point (auto-sanitizes PDF names)
 ├── .env_example               # Configuration template
-├── pyproject.toml             # Python dependencies
+├── pyproject.toml             # Python dependencies (mineru>=3.0.0)
+├── scripts/                   # Utility scripts
+│   └── sanitize_pdfs.sh       #   Cleans up PDF filenames
+├── tests/                     # Unit tests
+│   └── test_pdf_parser.py     #   Tests for robust PDF reference truncation
 ├── prompts/                   # Reusable prompts (shared across all topics)
 │   ├── outline.txt            #   Outline generation
 │   ├── gen_section_briefs.txt #   Meta-prompt for auto-generating section briefs
@@ -153,12 +157,12 @@ Report-By-Agent/
 ├── src/                       # Pipeline source code
 │   ├── main.py                #   Orchestrator
 │   ├── config.py              #   Configuration loading
-│   ├── state.py               #   Checkpoint/resume state
-│   ├── llm_client.py          #   Gemini API wrapper with retry
-│   ├── pdf_parser.py          #   MinerU integration
+│   ├── state.py               #   Checkpoint/resume state (Atomic save)
+│   ├── llm_client.py          #   Gemini API wrapper with retry & Structured Output
+│   ├── pdf_parser.py          #   MinerU integration & robust reference truncation
 │   ├── structure.py           #   Folder tree → section tree
 │   ├── outline_generator.py   #   Stage 2
-│   ├── prompt_generator.py    #   Stage 3
+│   ├── prompt_generator.py    #   Stage 3 (Uses JSON response_schema)
 │   ├── section_generator.py   #   Stage 4
 │   ├── assembler.py           #   Stage 5
 │   └── reviewer.py            #   Stage 6

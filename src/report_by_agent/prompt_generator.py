@@ -1,8 +1,8 @@
 """Stage 1.5: Auto-generate section-specific writing briefs via LLM."""
 
 import logging
-import re
 from pathlib import Path
+from pydantic import BaseModel, Field
 
 from report_by_agent.config import PipelineConfig
 from report_by_agent.llm_client import LLMClient
@@ -18,6 +18,17 @@ from report_by_agent.section_generator import sanitize_filename
 logger = logging.getLogger(__name__)
 
 
+class SectionBrief(BaseModel):
+    section_name: str = Field(
+        description="The exact name of the section as provided in the prompt"
+    )
+    brief: str = Field(description="The detailed writing brief for this section")
+
+
+class BriefsOutput(BaseModel):
+    briefs: list[SectionBrief]
+
+
 def _build_gen_prompt(
     sections: list[Section],
     outline: str,
@@ -27,6 +38,9 @@ def _build_gen_prompt(
     """Build prompt for generating section briefs."""
     system_path = config.prompts_dir / "gen_section_briefs.txt"
     system_instruction = system_path.read_text(encoding="utf-8")
+
+    # We add a clear directive to output JSON according to schema
+    system_instruction += "\n\nIMPORTANT: You must output a JSON object containing a list of briefs for each section. Use the EXACT section names provided below."
 
     parts: list[str] = []
 
@@ -50,17 +64,6 @@ def _build_gen_prompt(
             parts.append(f"- **{name}**: {abstract[:200]}...\n")
 
     return system_instruction, "\n".join(parts)
-
-
-def _parse_briefs(raw: str) -> dict[str, str]:
-    """Parse the LLM output into {section_name: brief} dict."""
-    briefs: dict[str, str] = {}
-    pattern = r"=== SECTION:\s*(.+?)\s*===\s*\n(.*?)\n=== END SECTION ==="
-    for match in re.finditer(pattern, raw, re.DOTALL):
-        section_name = match.group(1).strip()
-        brief = match.group(2).strip()
-        briefs[section_name] = brief
-    return briefs
 
 
 def generate_section_briefs(
@@ -87,11 +90,18 @@ def generate_section_briefs(
 
     readme = config.readme_content
 
-    logger.info("Generating section-specific writing briefs...")
-    system_instruction, user_prompt = _build_gen_prompt(sections, outline, readme, config)
-    raw = llm.generate(user_prompt, system_instruction=system_instruction)
+    logger.info("Generating section-specific writing briefs using Structured Output...")
+    system_instruction, user_prompt = _build_gen_prompt(
+        sections, outline, readme, config
+    )
 
-    briefs = _parse_briefs(raw)
+    # Use Structured Output to get a validated Pydantic object
+    parsed_output: BriefsOutput = llm.generate(
+        user_prompt, system_instruction=system_instruction, response_schema=BriefsOutput
+    )
+
+    # Convert the structured output into a dictionary for easy lookup
+    briefs = {item.section_name: item.brief for item in parsed_output.briefs}
 
     # Also try to match by sanitized name for sections not matched directly
     flat = get_all_sections_flat(sections)
@@ -120,8 +130,10 @@ def generate_section_briefs(
         else:
             logger.warning(f"  No brief generated for: {section.name}")
 
-    # Also save the raw output for debugging
-    (config.topic_output_dir / "prompts" / "briefs_raw.md").write_text(raw, encoding="utf-8")
+    # Also save the raw JSON output for debugging
+    (config.topic_output_dir / "prompts" / "briefs_raw.json").write_text(
+        parsed_output.model_dump_json(indent=2), encoding="utf-8"
+    )
 
     state.briefs_done = True
     state.save(config.state_file)
