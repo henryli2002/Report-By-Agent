@@ -83,13 +83,39 @@ def parse_single_pdf(pdf_path: Path, config: PipelineConfig) -> Path:
             target_md = pdf_path.with_suffix(".md")
             shutil.copy2(md_source, target_md)
 
-            # Also copy images directory if present
+            # Also copy images directory if present and update mapping
             images_dir = md_source.parent / "images"
             if images_dir.exists():
-                target_images = pdf_path.parent / f"{pdf_path.stem}_images"
-                if target_images.exists():
-                    shutil.rmtree(target_images)
-                shutil.copytree(images_dir, target_images)
+                shared_images_dir = pdf_path.parent / "images"
+                shared_images_dir.mkdir(exist_ok=True)
+
+                # Copy images into the shared directory
+                for item in images_dir.iterdir():
+                    if item.is_file():
+                        shutil.copy2(item, shared_images_dir / item.name)
+
+                # Update image_mapping.json in the same directory
+                mapping_file = pdf_path.parent / "image_mapping.json"
+                mapping = {}
+                if mapping_file.exists():
+                    try:
+                        import json
+
+                        mapping = json.loads(mapping_file.read_text(encoding="utf-8"))
+                    except json.JSONDecodeError:
+                        pass
+
+                # Add mappings for the newly copied images
+                for item in images_dir.iterdir():
+                    if item.is_file():
+                        mapping[item.name] = pdf_path.stem
+
+                # Save the mapping
+                import json
+
+                mapping_file.write_text(
+                    json.dumps(mapping, indent=2, ensure_ascii=False), encoding="utf-8"
+                )
 
             # Cleanup temp directory
             shutil.rmtree(output_dir, ignore_errors=True)
