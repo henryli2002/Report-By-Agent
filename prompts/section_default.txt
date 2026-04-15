@@ -11,7 +11,8 @@ Guidelines:
 - Be comprehensive: cover ALL papers assigned to this section in depth
 - Provide critical analysis and comparison, not just summarization
 - Highlight relationships, similarities, differences, and trade-offs
-- Use `[AuthorYear]` citation keys from the outline consistently
+- CRITICAL: You MUST extract and retain key quantitative evaluation data (e.g., benchmark scores, dataset statistics, performance metrics, parameters). Create horizontal comparison Markdown tables across papers in this section where applicable.
+- Use numbered citations (e.g., [1], [2], [3]) from the outline consistently. DO NOT use AuthorYear format.
 - Include technical depth: architectures, algorithms, key formulations, experimental results
 - Discuss strengths, limitations, and open problems
 - Cross-reference other sections where relevant, but keep focus on this section

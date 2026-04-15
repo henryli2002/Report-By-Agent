@@ -8,7 +8,7 @@ You will receive:
 For EACH section, generate a concise **Section Brief** (150-300 words) that includes:
 - **Focus**: What this section should emphasize given the overall survey narrative
 - **Narrative angle**: The specific analytical lens or story arc for this section (not just "summarize these papers")
-- **Key comparisons**: Which papers to compare/contrast and on what dimensions
+- **Key comparisons**: Which papers to compare/contrast and on what dimensions. Specifically dictate which datasets, evaluation metrics, and numerical results MUST be highlighted and compared in a table.
 - **Connections**: How this section relates to other sections; what to cross-reference
 - **Pitfalls to avoid**: Common mistakes for this type of content (e.g., "don't just list systems — analyze common design patterns")
 

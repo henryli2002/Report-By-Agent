@@ -121,7 +121,16 @@ def parse_all_pdfs(config: PipelineConfig, state: PipelineState) -> None:
     for pdf_path in pdfs:
         pdf_key = str(pdf_path)
         if state.is_pdf_parsed(pdf_key):
-            logger.info(f"Skipping already parsed: {pdf_path.name}")
+            logger.info(f"Skipping already parsed (from state): {pdf_path.name}")
+            continue
+
+        # Fallback check: if state is lost but markdown exists on disk
+        expected_md_path = pdf_path.with_suffix(".md")
+        if expected_md_path.exists():
+            logger.info(f"Skipping already parsed (found on disk): {pdf_path.name}")
+            # Recover the state
+            state.mark_pdf_parsed(pdf_key, str(expected_md_path))
+            state.save(config.state_file)
             continue
 
         try:

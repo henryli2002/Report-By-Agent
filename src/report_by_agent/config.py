@@ -38,6 +38,8 @@ class PipelineConfig:
     thinking_budget: int = 8192
     # Final report language (intermediate is always English)
     final_language: str = "English"
+    # Target academic conference format (e.g., CVPR, ACL, IEEE, standard)
+    target_conference: str = "Standard Academic Style"
 
     @property
     def topic(self) -> str:
@@ -76,6 +78,8 @@ class PipelineConfig:
             output_dir=output_dir or Path(os.getenv("OUTPUT_DIR", "output")),
             prompts_dir=prompts_dir or Path(os.getenv("PROMPTS_DIR", "prompts")),
             model_name=model or os.getenv("MODEL_NAME", "gemini-2.5-pro"),
-            thinking_budget=thinking_budget or int(os.getenv("THINKING_BUDGET", "8192")),
+            thinking_budget=thinking_budget
+            or int(os.getenv("THINKING_BUDGET", "8192")),
             final_language=os.getenv("FINAL_LANGUAGE", "English"),
+            target_conference=os.getenv("TARGET_CONFERENCE", "Standard Academic Style"),
         )

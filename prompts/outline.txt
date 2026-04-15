@@ -10,9 +10,9 @@ Your task:
    - A 2-3 sentence description of scope and narrative purpose
    - Per-paper summary (3-5 sentences): key contribution, method, results, and how it fits the section narrative
    - Cross-paper themes, tensions, and connections within the section
-3. Assign each paper a citation key in `[AuthorYear]` format (e.g., `[Lewis2020]`). Use first author's surname + publication year.
+3. Assign each paper a numbered citation key (e.g., `[1]`, `[2]`, `[3]`). Do NOT use AuthorYear format. Number them sequentially.
 4. Note cross-section connections where papers relate across sections.
-5. End with a **Citation Key Reference** mapping each `[AuthorYear]` to the full paper title.
+5. End with a **Citation Key Reference** mapping each `[Number]` to the full paper title.
 
 Output in markdown. Be specific and technical — this outline drives all downstream section writing.
 

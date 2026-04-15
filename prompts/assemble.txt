@@ -9,12 +9,12 @@ Assemble into a single coherent survey:
 
 1. **Structure**: Follow the README's intended chapter organization. Use proper heading hierarchy (# title, ## main sections, ### subsections, #### sub-subsections).
 2. **Transitions**: Add brief transitional sentences/paragraphs between sections for narrative flow.
-3. **Citation consistency**: Ensure `[AuthorYear]` keys are used uniformly. Do NOT change keys.
+3. **Citation consistency**: Ensure numbered citation keys (e.g., `[1]`, `[2]`) are used uniformly across all sections. Do NOT use AuthorYear format.
 4. **Redundancy**: Consolidate overlapping content across sections; cross-reference instead of repeating.
 5. **Title**: Create an appropriate academic title.
 6. **Abstract**: Write a 200-300 word abstract summarizing scope, key findings, and contributions.
-7. **References**: Compile a complete `## References` at the end, listing all cited papers alphabetically by key. Format: `[Key] Authors, "Title," Venue/ArXiv, Year.`
+7. **References**: Compile a complete `## References` at the end, listing all cited papers sequentially by their assigned number. Format: `[Number] Authors, "Title," Venue/ArXiv, Year.`
 
-Preserve all technical content — your role is editorial (flow, consistency, completeness), not reductive.
+Preserve all technical content — your role is editorial (flow, consistency, completeness), not reductive. Do NOT remove any horizontal comparison tables generated in the sections.
 
 Write entirely in English.

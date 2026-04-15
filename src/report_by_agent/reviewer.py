@@ -33,11 +33,21 @@ def review_report(
         language_instruction = (
             f"After reviewing and correcting all errors, translate the ENTIRE report into {lang}. "
             f"The final output must be entirely in {lang}. "
-            f"Preserve all technical terms, citation keys [AuthorYear], and proper nouns in their original form. "
+            f"Preserve all technical terms, numbered citations (e.g., [1], [2]), and proper nouns in their original form. "
             f"Translate section headings, body text, and the abstract."
         )
 
-    system_instruction = system_template.replace("{language_instruction}", language_instruction)
+    conference_instruction = (
+        f"Ensure the final report conforms to the formatting, tone, and stylistic guidelines of: {config.target_conference}. "
+        f"Modify the section structures (e.g. Abstract, Introduction, Conclusion) and Reference list format to strictly match this venue's expectations."
+    )
+
+    system_instruction = system_template.replace(
+        "{language_instruction}", language_instruction
+    )
+    system_instruction = system_instruction.replace(
+        "{conference_instruction}", conference_instruction
+    )
 
     final_report = llm.generate(report, system_instruction=system_instruction)
 
@@ -47,6 +57,8 @@ def review_report(
 
     state.review_done = True
     state.save(config.state_file)
-    logger.info(f"Report reviewed and finalized (language: {lang})")
+    logger.info(
+        f"Report reviewed and finalized (language: {lang}, conference: {config.target_conference})"
+    )
 
     return final_report
