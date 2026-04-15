@@ -1,6 +1,7 @@
 """State management for pipeline resume capability."""
 
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,7 @@ class PipelineState:
     review_done: bool = False
 
     def save(self, path: Path) -> None:
+        """Atomic save to prevent state corruption."""
         path.parent.mkdir(parents=True, exist_ok=True)
         data = {
             "parsed_pdfs": self.parsed_pdfs,
@@ -33,7 +35,13 @@ class PipelineState:
             "assembly_done": self.assembly_done,
             "review_done": self.review_done,
         }
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+
+        # Write to temporary file first
+        tmp_path = path.with_suffix(".tmp")
+        tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+
+        # Atomically replace the original file
+        os.replace(tmp_path, path)
 
     @classmethod
     def load(cls, path: Path) -> "PipelineState":
