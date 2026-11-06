@@ -13,3 +13,10 @@ models/*
 
 # pycache
 **/__pycache__/*
+
+# Rebuildable local caches
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+.venv/
+!requirements.lock

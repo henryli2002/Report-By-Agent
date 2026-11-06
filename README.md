@@ -202,3 +202,23 @@ The five prompts in `prompts/` are generic and topic-agnostic. You can edit them
 - **Brief generation logic** (`gen_section_briefs.txt`)
 
 These changes apply to all topics. Per-topic customization is done exclusively through `topics/<name>/README.md`.
+
+
+## 归档环境恢复（2026-11-06）
+
+原项目内未发现可导出的虚拟环境。本次使用 uv 0.13.5，根据现有依赖配置重新解析并生成 `requirements.lock`，固定直接/传递依赖及发布包哈希。这不是历史环境的 freeze。锁面向本机 macOS Apple Silicon / Python 3.12，其他操作系统或 CUDA 环境需单独解析；完整服务运行还需要模型、API 凭据及数据库。
+
+```bash
+uv venv .venv --python 3.12
+uv pip sync requirements.lock --require-hashes
+uv pip install --no-deps -e .
+```
+
+`requirements.lock` 是 uv pip 格式锁，恢复时使用以上命令。后续增加依赖后需重新生成锁，不能只改宽松版本声明。升级命令（先评估兼容性）：`uv pip compile pyproject.toml --python-version 3.12 --generate-hashes -o requirements.lock`。
+`run.sh` 已改为使用此锁恢复，避免每次重新解析宽松依赖。
+
+### 模型和参数需求
+
+Gemini `gemini-2.5-pro`（`MODEL_NAME`，thinking budget 默认 8192），需要 Google API key。原 `models/MinerU` 是 PDF-Extract-Kit-1.0 下载集，约 14 GB，并非自训练模型；具体 revision、文件大小及远程路径见 `model-manifest.json`。恢复命令：`uv run --no-project --with huggingface-hub python restore_models.py`。这是旧模型快照；当前锁定 MinerU 版本的运行时模型由其下载工具/后端配置管理，旧快照不等于所有新后端的模型需求。
+
+.env 和实际凭据保留在本地，不纳入提交。Python 缓存、工具缓存和可重建环境可删除；业务数据、自训练模型、评测结果及 Git 历史保留。

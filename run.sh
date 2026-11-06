@@ -83,7 +83,8 @@ else
 fi
 
 log_info "Installing dependencies..."
-uv pip install -e "." --quiet 2>/dev/null || uv pip install -e "."
+uv pip sync requirements.lock --require-hashes
+uv pip install --no-deps -e "."
 
 # ---------- Pre-processing ----------
 log_info "Sanitizing PDF filenames in: $INPUT_DIR"
